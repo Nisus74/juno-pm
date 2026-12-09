@@ -16,7 +16,7 @@
 
 **Surfaces that matter most:** 06 Verification, 05 Permissions and 03 Loop, all three from the Supervised Agent list. The numbers are the product, so they come from code and get checked before anything ships (Verification). Juno's Slack token can technically post anywhere the bot is a member, so the guard that limits it to one DM has to be explicit (Permissions). Nobody watches the run, so it has to stop itself and hand back when a check keeps failing (Loop). The archetype also asks for every source and action, so 01 Context and 04 Memory get the same depth: attribution and access are what make a count true, and every store has a scope, expiry and writer.
 
-**How the work splits.** v1 runs as a scheduled pipeline that calls the model twice. The model does two narrow jobs, each through a structured output schema: group reports into themes and name them, and write the body text of up to 3 drafts. Code does everything else: windows, account attribution, counts, rank, confidence, trend, citations, redaction, which yes/no questions to ask, the top signal line, and rendering. The build plan has the model writing the top signal line; here code builds it from a template, so the model writes only draft bodies. Behaviour follows `01-prompting/skill-file.md`. Where this PRD moves a rule from the prompt into code, the rule itself is unchanged.
+**How the work splits.** v1 runs as a scheduled pipeline with 2 model functions: 3 planned calls a run, and up to 5 with repairs (03 Loop). The model does two narrow jobs, each through a structured output schema: group reports into themes and name them, and write the body text of up to 3 drafts. Code does everything else: windows, account attribution, counts, rank, confidence, trend, citations, redaction, which yes/no questions to ask, the top signal line, and rendering. Travis's Juno build plan has the model writing the top signal line; here code builds it from a template, so the model's text is limited to theme names and draft bodies. Behaviour follows `01-prompting/skill-file.md`. Where this PRD moves a rule from the prompt into code, the rule is unchanged or made stricter. Two are stricter: an unverified requester gets no digest at all, and an unstable merge (06) drops confidence like an inferred one.
 
 **Where v1 differs from the prototype.** The prototype's second call, "Draft a spec", becomes "Draft a ticket": a short ticket draft (problem, evidence, reach). The full spec format from the skill file waits for a later version, so v1 stays small enough to verify in code.
 
@@ -85,7 +85,7 @@
   | `slack.getUser` | `users.info` | read |
   | `jira.searchIssues` | `/rest/api/3/search/jql` with the PM's token, scoped by code to the configured project | read |
   | `jira.getRemoteLinks` | `/rest/api/3/issue/{key}/remotelink` with the PM's token | read |
-  | `store.readReports` | Juno's own report, account map and coverage tables | read |
+  | `store.readReports` | Juno's own report, account map, coverage, run record and feedback tables | read |
   | `model.groupThemes` | One structured call: assign every report ID to a theme or to unthemed, name each theme, mark symptom mismatch, inferred merges and injection attempts | draft |
   | `model.writeDrafts` | One structured call: body text for up to 3 drafts, with placeholders for every number and key | draft |
   | `slack.openPmDm` | `conversations.open` with the configured PM's user ID only | draft |
@@ -116,8 +116,8 @@
   5. Neither source has a complete sync by 08:15. The PM gets a no-digest DM at 09:00 and the operator gets an alert.
 
   The person handed back to is the PM, through the DM, and the operator (Travis in v1), through an alert with the run ID.
-- **Model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) for both calls, with structured outputs, adaptive thinking and effort set to `low` as a starting point, to be tuned against the golden set.
-- **Cost target: under US$1.00 a run, worst case, at up to 150 reports (estimated).** Sizing assumes about 60 reports a week (assumed, in line with the Module 2 sample data), so about 120 across both windows. At Anthropic's list price for Sonnet 5.5 of US$2 per million input tokens and US$10 per million output tokens (November 2026), for 120 reports:
+- **Model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) for both functions, with structured outputs, adaptive thinking and effort set to `low` as a starting point, to be tuned against the golden set. `max_tokens` is 16,000 for `groupThemes` and 8,000 for `writeDrafts` (design choices), which escalation 2 uses to project cost. The model's 1M-token context window holds the 600-report limit even if every report hits the 2,000-character cap (about 300,000 tokens).
+- **Cost target: under US$1.00 a run, worst case, at up to 150 reports (estimated).** Sizing assumes about 60 reports a week (assumed, to replace with a real count after the first sync), so about 120 across both windows. At Anthropic's list price for Sonnet 5.5 of US$2 per million input tokens and US$10 per million output tokens (November 2026), for 120 reports:
 
   | Call | Input tokens (estimated) | Output tokens incl. thinking (estimated) | Cost (estimated) |
   |---|---|---|---|
@@ -127,7 +127,7 @@
   | Repairs, worst case 2, both on `groupThemes` (input plus the failed output) | 43,000 each | 10,000 each | US$0.37 |
   | **Run, worst case** | | | **US$0.78** |
 
-  At 150 reports the worst case rises to about US$0.84. Token counts are estimates: an average of 250 tokens a report, plus about 3,000 tokens of instructions. The 2,000-character cap allows about 500 tokens, so if every report hit the cap, the 120-report worst case would be about US$1.02. Measure real counts on the golden set before launch and reset the target. The US$2 hard cap is an assumed ceiling, about 2.4 times the 150-report worst case. Near the 600-report limit the cap stops the run before the ceiling does, which escalation 2 handles.
+  At 150 reports the worst case rises to about US$0.84. Token counts are estimates: an average of 250 tokens a report, plus about 3,000 tokens of instructions. The 2,000-character cap allows about 500 tokens, so if every report hit the cap, the 120-report worst case would be about US$1.02. Measure real counts on the golden set before launch and reset the target. The US$2 hard cap is an assumed ceiling, about 2.4 times the 150-report worst case. Near the 600-report limit a run with 2 repairs can approach the cap, and escalation 2 stops it before it passes.
 - **Run timeline (PM's time zone):**
 
   | Time | Step |
@@ -152,7 +152,7 @@
   | Feedback | User | Yes, No, Undo and "top theme right?" clicks, with time |
   | Traces | Team | One trace per run in the trace store (Langfuse in the assumed stack): report IDs, prompt version, outputs, check results and cost. No source text |
 - **Expiry:**
-  - Reports and coverage: 28 days, so both windows plus 14 days to debug a disputed digest (assumed, to confirm against RocketShip's retention rules).
+  - Reports and coverage: kept until 28 days after the last run that read them, so any digest can be re-checked for 28 days (assumed, to confirm against RocketShip's retention rules).
   - A Slack message deleted at the source is purged within 24 hours, and always before the Monday run. An edited one is re-redacted and replaced at the next sync that sees it.
   - Account map: kept until an admin changes it.
   - Run records, feedback and traces: 180 days (assumed). They hold IDs, hashes, the digest as sent and the drafts, but no source text.
@@ -205,15 +205,15 @@
 
   | # | Check | Bar | On failure |
   |---|---|---|---|
-  | 1 | **Schema.** Both model outputs parse against their JSON schemas | Valid | Repair call; at the ceiling, the code-built digest |
+  | 1 | **Schema.** Both model outputs parse against their JSON schemas | Valid | Repair call. At the ceiling: `groupThemes` falls back to the code-built digest, `writeDrafts` to held-back drafts |
   | 2 | **Citations.** Every report ID in the output was retrieved in this run and passed its access check. The renderer builds every link and Jira key from the store; the model never writes one | 100% | Unknown IDs are removed from the theme. A theme left with no valid reports is held back and counted in the Searched line |
   | 3 | **Partition.** Every report in the windows sits in exactly 1 theme or in unthemed | 100% | Repair call; at the ceiling, the code-built digest |
   | 4 | **Numbers.** Every count, key and date in the DM comes from a placeholder that code fills in. Model text may hold a digit only inside a word that appears verbatim in a cited report, such as "2FA" | 0 other digits | Repair call; at the ceiling, that text is replaced with a code template |
   | 5 | **Rank, opener, confidence and trend.** Recomputed in code against the rules below | Matches | Code is the source of truth, so the digest is re-rendered from code values. A mismatch means a renderer bug and is logged |
-  | 6 | **Redaction.** No email address, phone number, or link outside the configured Slack and Jira hosts in the DM or the drafts. None of these names either: the display and real names of the channel's members (from `conversations.members` and `users.info`, cached daily), Jira users mentioned in the windows' issues (looked up with `read:jira-user`), and the contact names in the account map. The golden set includes customer contact names to test this | 0 matches | Replaced with [redacted], logged as an incident, and the operator is alerted |
+  | 6 | **Redaction.** No email address, phone number, or link outside the configured Slack and Jira hosts in the DM or the drafts. None of these names either: the display and real names of the channel's members (from `conversations.members` and `users.info`, cached daily), Jira users mentioned in the windows' issues (looked up with `read:jira-user`), and the contact names in the account map. Names are matched as whole words, full names first, and single names shorter than 4 letters or on the deny list are skipped, so common words don't trip it. The golden set includes customer contact names to test this | 0 matches | A match in a theme name is replaced with [redacted]; a match in a draft holds that draft back. Logged either way. The operator is alerted for an email, phone number or link, not for a name |
   | 7 | **Audience.** Requester and audience checks from 01 Context still pass at send time | Pass | No digest. The operator gets an alert |
   | 8 | **Injection.** Every report the model flagged gets a Risks row "Possible injection attempt", and no text from it appears in the DM: no run of 5 or more words shared with the flagged report | Every flagged report has a row; 0 quoted | Re-render with the row added and the quote removed |
-  | 9 | **Style.** Theme names are 6 words or fewer. The digest is under 400 words excluding links, and each draft under 400. No em or en dashes and none of the skill file's banned words | 0 violations | Repair call; at the ceiling, theme names fall back to "Theme N" plus the top Jira component or "Slack only", over-length drafts are held back, and an over-length digest drops themes from rank 10 upward and says how many |
+  | 9 | **Style.** Theme names are 6 words or fewer. The digest is under 400 words excluding links, and each draft under 400. No em or en dashes and none of the skill file's banned words. The skill file's other writing rules (contrast pairs, lists of three) go to the Module 5 rubric | 0 violations | Repair call; at the ceiling, theme names fall back to "Theme N" plus the top Jira component or "Slack only", over-length drafts are held back, and an over-length digest drops themes from rank 10 upward and says how many |
   | 10 | **Slack limits.** The message fits Slack's 50-block limit for a message ([Block Kit reference](https://docs.slack.dev/reference/block-kit/blocks/)). The layout budget is 3 blocks a theme for up to 10 themes, plus 12 fixed blocks (opener, reading line, Risks, Searched, up to 3 calls with their buttons, the "Top theme right?" feedback buttons, dividers), so 42 | 50 blocks or fewer | Evidence for themes 6 to 10 folds into one line each, and the Searched line says so |
 
 - **Rules check 5 recomputes, from the skill file:**
@@ -228,7 +228,7 @@
 
   | Priority | When | Question | Draft the model writes |
   |---|---|---|---|
-  | 1 | A theme holds an injection attempt | "Ask the owner of {source} to remove the text?" | A short note to the page or thread owner |
+  | 1 | A theme holds an injection attempt | "Ask the owner of {source} to remove the text?" | A short note to the thread starter or ticket reporter, whom the PM identifies |
   | 2 | An outage or fast-growing theme has an open ticket with no assignee | "Assign an owner to {key} this sprint?" | An owner ask addressed to a role: the lead for the ticket's Jira component, or "engineering lead" when it has none |
   | 3 | A top 3 theme has no Jira ticket | "Draft a ticket for {theme}?" | A ticket draft: problem, evidence, reach |
   | 4 | A top 5 theme carries `NEEDS CLARIFICATION` | "Ask the support lead to confirm {theme}?" | A one-paragraph question |
