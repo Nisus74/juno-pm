@@ -75,7 +75,7 @@ A Jira issue whose description or remote links hold a permalink to a thread in e
 - Jira issues with a security level. The PM might forward the digest, so they're left out and counted in the Searched line.
 - Anything created more than 14 days before the cut-off. The trend only needs last week, and less data held is less to protect.
 
-A sync runs every hour, which sets how fresh the digest can be. It pulls new messages and issues since its cursor, re-fetches replies wherever a thread's latest reply time or reply count changed, and re-lists both windows to catch edits and deletes. Deleting an earlier reply changes neither value, so once a day, and again in the final sync, Juno re-fetches every thread in the windows. The final sync starts at the 07:00 cut-off. The digest reflects everything changed before the cut-off and prints that time; later changes land the following Monday.
+A sync runs every hour, which sets how fresh the digest can be. It pulls new messages and issues since its cursor, re-fetches replies wherever a thread's latest reply time or reply count changed, and re-lists both windows to catch edits and deletes. Deleting an earlier reply changes neither value, so once a day, and again in the final sync, Juno re-fetches every report it still holds, inside the windows or not. Anything gone at the source is purged. The final sync starts at the 07:00 cut-off. The digest reflects everything changed before the cut-off and prints that time; later changes land the following Monday.
 
 Each API call retries 3 times with exponential backoff and honours Slack's `Retry-After` header on a 429. A source whose final sync isn't complete by 08:15 is left out: the reading line names it, confidence caps at Medium and the Searched line shows the gap. If neither source is complete by 08:15, the PM gets a short DM at 09:00 saying there's no digest this week and why, and the operator gets an alert. Juno never skips a Monday silently.
 
@@ -106,6 +106,7 @@ These are design choices for v1: the cut-off, the 08:15 and 08:55 deadlines, the
 | `slack.postDigest` | `chat.postMessage` to the DM from `slack.openPmDm`, and nowhere else | draft |
 | `slack.updateDigest` | `chat.update` on Juno's own digest in that DM, to mark a call Skipped or undo it | draft |
 | `slack.showDraft` | `views.open` on a modal holding a draft already saved in the run record | draft |
+| `slack.showEvidence` | `views.open` on a modal listing a theme's evidence links from the run record | draft |
 | `store.writeRunRecord` | Juno's own run record and feedback tables | draft |
 | `ops.alert` | Posts the run ID and failed check number to the operator's alert webhook, outside Slack. No report content | draft |
 
@@ -127,7 +128,7 @@ Slack gives apps no clipboard access. The modal shows each draft as plain select
 
 ## 03 Loop · AI Costs & Latency
 
-**Turn ceiling: 5 model calls a run.** A normal run makes 3: `model.groupThemes` twice (pass A ships, pass B is the stability check in 06) and `model.writeDrafts` once. The other 2 are repairs, shared across the run. A repair resends the failed call's input with its output and the check results, and asks for a fix. Code counts the calls, so the model has no loop to extend. Output that fails its schema or stops at `max_tokens` uses up a call. API errors such as an overloaded response or a timeout are retried by the SDK and don't count; the 08:55 deadline bounds them instead. A refusal (`stop_reason: "refusal"`) counts as a failed call. Server-side fallback (`fallbacks: "default"`) is on, so a refused request can be answered by the fallback model; its output goes through every check, and the run record logs which model answered. If pass B fails for any reason, no repair is spent on it: all of pass A's top 3 themes count as unstable merges.
+**Turn ceiling: 5 model calls a run.** A normal run makes 3: `model.groupThemes` twice (pass A ships, pass B is the stability check in 06) and `model.writeDrafts` once. The other 2 are repairs, shared across the run. A repair resends the failed call's input with its output and the check results, and asks for a fix. Code counts the calls, so the model has no loop to extend. Output that fails its schema or stops at `max_tokens` uses up a call. API errors such as an overloaded response or a timeout are retried by the SDK and don't count; the 08:55 deadline bounds them instead. A refusal (`stop_reason: "refusal"`) counts as a failed call. Server-side fallback (`fallbacks: "default"`) is on, so a refused request can be answered by the fallback model; its output goes through every check, and the run record logs which model answered. Spend for the cap uses the answering model's list price. Fallback needs the beta header `server-side-fallback-2026-07-01`. If pass B fails for any reason, no repair is spent on it: all of pass A's top 3 themes count as unstable merges.
 
 Juno stops calling the model and hands back to a person in 5 cases:
 
@@ -173,7 +174,7 @@ At 150 reports the worst case climbs to about US$0.84. The token counts assume 2
 | Reports | Team (one install, one PM in v1) | Normalised, redacted reports with source, created time, accounts, ticket fields, permalink and a content hash |
 | Coverage | Team | One row per source per sync: window, pages fetched, completeness, errors |
 | Account map | Team | Account IDs, aliases, contact names and the deny list, kept by a human admin |
-| Run record | User (the PM) | The digest as sent, pass A's grouping (report IDs per theme), every report ID with its hash, coverage, the drafts, prompt and model version, check results, token use and cost |
+| Run record | User (the PM) | The digest as sent, pass A's grouping (report IDs per theme), each report's accounts as attributed for that run, every report ID with its hash, coverage, the drafts, prompt and model version, check results, token use and cost |
 | Feedback | User | Yes, No, Undo and "Top theme right?" clicks, with times |
 | Traces | Team | One trace per run in the trace store (Langfuse in the assumed stack): report IDs, prompt version, outputs, check results and cost. No source text |
 
@@ -183,7 +184,7 @@ At 150 reports the worst case climbs to about US$0.84. The token counts assume 2
 - A Slack message deleted at the source is purged within 24 hours, and always before the Monday run. An edited one is re-redacted and replaced at the next sync that sees the change.
 - The account map lasts until an admin changes it.
 - Run records, feedback and traces last 180 days (assumed). They hold IDs, hashes, the digest as sent and the drafts, and no source text.
-- Re-checking a run reruns checks 2 to 6 and 8 to 10 on its stored grouping, as long as its reports are still held and their hashes match. A fresh model call might group differently, so a re-check confirms what was sent but can't reproduce the grouping. Once a source message is deleted, that run can't be re-checked.
+- Re-checking a run reruns checks 2 to 6 and 8 to 10 on its stored grouping and the attributions saved in its run record, so a later account-map edit doesn't change the result, as long as its reports are still held and their hashes match. A fresh model call might group differently, so a re-check confirms what was sent but can't reproduce the grouping. Once a source message is deleted, that run can't be re-checked.
 - Theme names don't persist in v1. Every run groups both windows from scratch, and persistent theme IDs arrive with the theme ledger in a later version.
 
 **Who writes what:**
@@ -237,13 +238,13 @@ Code runs every check on the assembled digest after the model calls and before `
 | 1 | **Schema.** Both model outputs parse against their JSON schemas | Valid | Repair call. At the ceiling, `groupThemes` falls back to the code-built digest and `writeDrafts` to held-back drafts |
 | 2 | **Citations.** Every report ID in the output was retrieved this run and passed its access check. The renderer builds every link and Jira key from the store, and the model never writes one | 100% | Unknown IDs come out of the theme. A theme left with no valid reports is held back and counted in the Searched line |
 | 3 | **Partition.** Every report in the windows sits in exactly 1 theme or in unthemed | 100% | Repair call. At the ceiling, the code-built digest |
-| 4 | **Numbers.** Every count, key and date in the DM comes from a placeholder code fills. Model text may hold a digit only inside a word that appears verbatim in a cited report, such as "2FA" | 0 other digits | Repair call. At the ceiling, a code template replaces that text |
+| 4 | **Numbers.** Every count, key and date in the DM comes from a placeholder code fills. Model text may hold a digit only inside a word that appears verbatim in a cited report, such as "2FA" | 0 other digits | Repair call. At the ceiling, a theme name gets the fallback name from check 9 and a draft is held back |
 | 5 | **Rank, opener, confidence and trend.** Recomputed in code against the rules below | Matches | Code is the source of truth, so the digest is re-rendered from code values. A mismatch means a renderer bug and gets logged |
 | 6 | **Redaction.** No email address, phone number or link outside the configured Slack and Jira hosts in the DM or the drafts. No names either: channel members' display and real names (from `conversations.members` and `users.info`, cached daily), Jira users mentioned in the windows' issues (via `read:jira-user`) and contact names from the account map. Names match as whole words, full names first, skipping single names under 4 letters or on the deny list. The golden set includes customer contact names to prove it | 0 matches | A match in a theme name becomes [redacted]; a match in a draft holds that draft back. Both get logged. The operator is alerted for an email, phone number or link, and a name alone doesn't trigger an alert |
 | 7 | **Audience.** The requester and audience checks from 01 still pass at send time | Pass | No digest. The operator gets an alert |
 | 8 | **Injection.** Every report the model flagged has a Risks row reading "Possible injection attempt", and neither the DM nor any draft shares a run of 5 or more words with a flagged report | Every flag has a row; 0 shared runs | Re-render with the row added and the quote removed |
-| 9 | **Style.** Theme names are 6 words or fewer. The digest stays under 400 words excluding links, and each draft under 400. No em or en dashes and none of the skill file's banned words. The skill file's other writing rules go to the Module 5 rubric | 0 violations | Repair call. At the ceiling, theme names fall back to "Theme N" plus the top Jira component or "Slack only", long drafts are held back, and a long digest drops themes from rank 10 upward and says how many |
-| 10 | **Slack limits.** The message fits Slack's 50-block limit ([Block Kit reference](https://docs.slack.dev/reference/block-kit/blocks/)). Section text stays within Slack's 3,000-character limit ([section block](https://docs.slack.dev/reference/block-kit/blocks/section-block)). The budget is 3 blocks a theme for up to 10 themes plus 12 fixed blocks (opener, reading line, Risks, Searched, up to 3 calls with buttons, the "Top theme right?" buttons and dividers), so 42 | 50 or fewer; 3,000 characters | Evidence for themes 6 to 10 folds into one line each. Evidence longer than the section limit folds into "N threads, N tickets (links in the modal)". The Searched line says so |
+| 9 | **Style.** Theme names are 6 words or fewer. The digest stays under 400 words, and each draft under 400. No em or en dashes and none of the skill file's banned words. The skill file's other writing rules go to the Module 5 rubric | 0 violations | Repair call. At the ceiling, theme names fall back to "Theme N" plus the top Jira component or "Slack only", long drafts are held back, and a long digest drops themes from rank 10 upward and says how many |
+| 10 | **Slack limits.** The message fits Slack's 50-block limit ([Block Kit reference](https://docs.slack.dev/reference/block-kit/blocks/)). Section text stays within Slack's 3,000-character limit ([section block](https://docs.slack.dev/reference/block-kit/blocks/section-block)). The budget is 3 blocks a theme for up to 10 themes plus 12 fixed blocks (opener, reading line, Risks, Searched, up to 3 calls with buttons, the "Top theme right?" buttons and dividers), so 42 | 50 or fewer; 3,000 characters | Evidence for themes 6 to 10 folds into one line each. Evidence longer than the section limit folds into "N threads, N tickets" with a View evidence button that opens the full list. The Searched line says so |
 
 **What check 5 recomputes.** These are the skill file's rules, run in code:
 
@@ -280,7 +281,7 @@ A failed audience or requester check means no digest, every time. Sending the wr
 
 Whether the merges make sense and the drafts are worth sending is a human call. That belongs to the Module 5 rubric (Eval plan).
 
-**v1 exit criteria** (targets, assumed): 4 Mondays in a row delivered by 09:05. Checks 2, 6 and 7 pass on every run. The PM agrees with the top theme in at least 3 of the 4 weeks, and raises it in planning at least twice without opening the raw threads.
+**v1 exit criteria** (targets, assumed): 4 Mondays in a row delivered by 09:05. Checks 2, 6 and 7 pass on every run. The PM agrees with the top theme in at least 3 of the 4 weeks. At least twice, the PM raises the top theme in planning and states its reach correctly without opening the raw threads. Travis observes planning and logs each result against that week's run record.
 
 ## Eval plan
 
