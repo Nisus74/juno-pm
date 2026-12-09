@@ -10,7 +10,7 @@ Juno's v1 job is that weekly read. At 9am Monday it sends the PM one Slack DM: l
 
 v1 tests the prototype's bet. The PM should raise the top theme in planning and state its reach correctly without opening a raw thread. If that hasn't happened twice in the first 4 Mondays, the digest isn't worth its place in the PM's week.
 
-Grouping reports into themes is the easy part. The harder problem is trust. A digest that says 6 accounts when the real number is 2, or cites a thread the PM can't open, does more damage than no digest, because the PM repeats it to the team. So the model gets two narrow jobs, both through structured output: group reports into themes and name them, and write the body of up to 3 drafts. Everything else is code, including every number and link the PM might repeat in planning. Even the top signal line comes from a code template, so model text in the DM is limited to theme names and draft bodies.
+Grouping reports into themes is the easy part. The harder problem is trust. A digest that says 6 accounts when the real number is 2, or cites a thread the PM can't open, does more damage than no digest, because the PM repeats it to the team. So the model gets two narrow jobs, both through structured output: group reports into themes and name them, and write the body of up to 3 drafts. Everything else is code, including every number and link the PM might repeat in planning. Even the top signal line comes from a code template, so model text in the DM and its draft modals is limited to theme names and draft bodies.
 
 **Archetype: Supervised Agent.** Nobody waits on this job, and code can check most of a digest, so it can run every week without a person watching. A wrong digest misleads one PM for one meeting and changes no record.
 
@@ -133,7 +133,7 @@ Slack gives apps no clipboard access. The modal shows each draft as plain select
 Juno stops calling the model and hands back to a person in 5 cases:
 
 1. The ceiling is reached and a check still fails. What gets replaced depends on what failed (06, Failure behaviour), the DM says what was held back, and `ops.alert` tells the operator. Any run that holds something back raises an alert, so a string of degraded Mondays can't go unnoticed.
-2. The next call would take the run past US$2. Before each call, code adds spend so far, from token usage on each response, to that call's projected cost, from its input size and `max_tokens`. If the total passes the cap, the call is skipped and case 1's handling applies.
+2. The next call would take the run past US$2. Before each call, code adds spend so far, from token usage summed across every attempt each response reports (fallback attempts included), to that call's projected cost, from its input size and `max_tokens`. If the total passes the cap, the call is skipped and case 1's handling applies.
 3. The two windows hold more than 600 reports, a design limit. Grouping that many in one call is untested, so Juno sends the code-built digest from 06 and alerts the operator.
 4. The requester or audience check fails. No digest, and the operator gets an alert.
 5. Neither source has a complete sync by 08:15. The PM gets the no-digest DM at 09:00 and the operator gets an alert.
@@ -238,7 +238,7 @@ Code runs every check on the assembled digest after the model calls and before `
 | 1 | **Schema.** Both model outputs parse against their JSON schemas | Valid | Repair call. At the ceiling, `groupThemes` falls back to the code-built digest and `writeDrafts` to held-back drafts |
 | 2 | **Citations.** Every report ID in the output was retrieved this run and passed its access check. The renderer builds every link and Jira key from the store, and the model never writes one | 100% | Unknown IDs come out of the theme. A theme left with no valid reports is held back and counted in the Searched line |
 | 3 | **Partition.** Every report in the windows sits in exactly 1 theme or in unthemed | 100% | Repair call. At the ceiling, the code-built digest |
-| 4 | **Numbers.** Every count, key and date in the DM comes from a placeholder code fills. Model text may hold a digit only inside a word that appears verbatim in a cited report, such as "2FA" | 0 other digits | Repair call. At the ceiling, a theme name gets the fallback name from check 9 and a draft is held back |
+| 4 | **Numbers.** Every count, key and date in the DM and its draft modals comes from a placeholder code fills. Model text may hold a digit only inside a word that appears verbatim in a cited report, such as "2FA" | 0 other digits | Repair call. At the ceiling, a theme name gets the fallback name from check 9 and a draft is held back |
 | 5 | **Rank, opener, confidence and trend.** Recomputed in code against the rules below | Matches | Code is the source of truth, so the digest is re-rendered from code values. A mismatch means a renderer bug and gets logged |
 | 6 | **Redaction.** No email address, phone number or link outside the configured Slack and Jira hosts in the DM or the drafts. No names either: channel members' display and real names (from `conversations.members` and `users.info`, cached daily), Jira users mentioned in the windows' issues (via `read:jira-user`) and contact names from the account map. Names match as whole words, full names first, skipping single names under 4 letters or on the deny list. The golden set includes customer contact names to prove it | 0 matches | A match in a theme name becomes [redacted]; a match in a draft holds that draft back. Both get logged. The operator is alerted for an email, phone number or link, and a name alone doesn't trigger an alert |
 | 7 | **Audience.** The requester and audience checks from 01 still pass at send time | Pass | No digest. The operator gets an alert |
@@ -267,7 +267,7 @@ Code runs every check on the assembled digest after the model calls and before `
 | 1 | A theme holds an injection attempt | "Ask the owner of {source} to remove the text?" | A short note to the thread starter or ticket reporter, whom the PM identifies |
 | 2 | An outage or fast-growing theme has an open ticket with no assignee | "Assign an owner to {key} this sprint?" | An owner ask addressed to a role: the lead for the ticket's Jira component, or "engineering lead" when it has none |
 | 3 | A top 3 theme has no Jira ticket | "Draft a ticket for {theme}?" | A ticket draft: problem, evidence, reach |
-| 4 | A top 5 theme carries `NEEDS CLARIFICATION` | "Ask the support lead to confirm {theme}?" | A one-paragraph question |
+| 4 | A top 3 theme carries `NEEDS CLARIFICATION` | "Ask the support lead to confirm {theme}?" | A one-paragraph question |
 
 **Failure behaviour.** No failure is silent. The DM names whatever was held back, for example "1 theme held back: failed citation check" or "Drafts unavailable this week". When a check can't be repaired inside the 5-call ceiling, the replacement depends on what failed:
 
