@@ -6,6 +6,12 @@
 
 [Juno Monday signal digest](https://claude.ai/artifact/671do3xrJgj8kwQ9omVtmJ), a clickable single-screen prototype built in Claude. Press **Test session** in its header to run the assumption test, or to switch between the normal, partial search, no signal and injection scenarios.
 
+![Monday digest with a source open](screenshots/01-digest-with-source.png)
+
+![Owner ask drafted inside the DM](screenshots/02-draft-owner-ask.png)
+
+The same canvas holds a second screen, a [10x concept](screenshots/03-10x-concept.png) that adds ARR renewing per theme, a mid-week alert and a ledger of whether recent fixes worked.
+
 <details>
 <summary>Build prompt (Role, Task, Constraints, Format)</summary>
 
