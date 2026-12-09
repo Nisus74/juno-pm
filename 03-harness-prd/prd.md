@@ -4,7 +4,7 @@
 
 ## Problem & user
 
-Every Monday the Login PM at RocketShip walks into sprint planning carrying a week of customer signal they haven't read. It sits in a Slack support channel and the Jira backlog, and nobody has time to rank it before planning starts. So the PM skims a few threads and guesses, or skips them and goes in blind.
+Every Monday the Login PM at RocketShip walks into sprint planning carrying a week of customer signal they haven't read. It sits in a Slack support channel and the Jira backlog, and nobody has time to rank it before planning starts. So the PM skims a few threads and guesses, or skips them and goes in blind. That Monday skim is the boring killer Juno takes over.
 
 Juno's v1 job is that weekly read. At 9am Monday it sends the PM one Slack DM: last week's customer themes, ranked by how many distinct accounts raised each one, with the trend against the week before, a citation behind every claim and up to 3 yes/no calls. The pillar is signal to insight, and v1 is the production build of the Module 2 prototype.
 
@@ -14,7 +14,7 @@ Grouping reports into themes is the easy part. The harder problem is trust. A di
 
 **Archetype: Supervised Agent.** Nobody waits on this job, and code can check most of a digest, so it can run every week without a person watching. A wrong digest misleads one PM for one meeting and changes no record.
 
-**Surfaces that matter most: Verification, Permissions and Loop,** the three I'd pick from the Supervised Agent list. The numbers are the product, so Verification carries the most weight. Juno's Slack token can post anywhere the bot has joined, and only a code guard keeps it to one DM. Nobody watches the run, which means the Loop has to stop itself and hand back when a check keeps failing. Memory, the fourth surface on that list, gets the same depth, and so does Context. A count is only as true as its account attribution, and every stored report needs an expiry.
+**Surfaces that matter most: Verification, Permissions and Loop,** the three I'd pick from the Supervised Agent list. The numbers are the product, so Verification carries the most weight. Juno's Slack token can post anywhere the bot has joined, and only a code guard keeps it to one DM. Nobody watches the run, which means the Loop has to stop itself and hand back when a check keeps failing. Context runs long for a different reason: account attribution feeds every count Verification checks, so the detail lives where the count starts.
 
 Behaviour follows `01-prompting/skill-file.md`. Moving a rule from the prompt into code leaves it unchanged or makes it stricter. Two get stricter here: an unverified requester gets no digest at all, and an unstable merge (06) drops confidence the same way an inferred one does.
 
@@ -24,7 +24,7 @@ One deliberate departure from the prototype: its "Draft a spec" call becomes "Dr
 
 1. **Distribution.** Assumes an internal Slack app in RocketShip's workspace. Selling Juno to other companies as a non-Marketplace app would hit the 1-request-a-minute limit described in 01, so that route needs a Marketplace listing. Owner: Travis.
 2. **Account identity.** Where RocketShip keeps it today: a Jira field, email domains or a CRM. The answer decides how much of the account map is typed by hand. Owner: Travis, with the support lead.
-3. **Retention.** Confirm 28 days for reports and 180 days for run records against RocketShip's data rules. Owner: Travis.
+3. **Retention.** Confirm 28 days for reports and 180 days for run records against RocketShip's data rules. Run records keep the digest and drafts after a source message is deleted, so confirm that derived text may outlive its source. Owner: Travis.
 4. **P1 mapping.** Which Jira priority name counts as P1 for the outage rule. Owner: the Jira admin, at install.
 
 ## The harness
@@ -47,7 +47,7 @@ The cut-off is 07:00 Monday in the PM's time zone, read from `tz` in `users.info
 **Sources:**
 
 - **Slack.** One public channel set at install (sample data uses `#support-escalations`). The bot has to be invited, or `conversations.history` fails. Juno reads threads whose root falls in either window, with their replies, through `conversations.history` and `conversations.replies`. One thread is one report.
-- **Jira Cloud.** One project set at install (sample data uses `TICK`), read through `/rest/api/3/search/jql` with the PM's own OAuth token, so Jira enforces what the PM can see. The JQL asks for issues created in the last 15 days and code trims to the exact windows. One issue is one report. Juno reads key, summary, description, issue type, priority, status and status category, whether there's an assignee, created, resolution date, labels, components, security level and the account field set at install. It never reads the reporter or the assignee's name. Remote links come from `/rest/api/3/issue/{key}/remotelink`, one call per issue.
+- **Jira Cloud.** One project set at install (sample data uses `TICK`), read through `/rest/api/3/search/jql` with the PM's own OAuth token (three-legged OAuth calls go through `api.atlassian.com/ex/jira/{cloudid}`, with the cloud ID resolved at install), so Jira enforces what the PM can see. The JQL asks for issues created in the last 15 days and code trims to the exact windows. A second JQL with no date bound fetches every open issue (status category not Done) of type Incident or the P1 priority, so an outage opened weeks ago still ranks first. One issue is one report. Juno reads key, summary, description, issue type, priority, status and status category, whether there's an assignee, created, resolution date, labels, components, security level and the account field set at install. It never reads the reporter or the assignee's name. Remote links come from `/rest/api/3/issue/{key}/remotelink`, one call per issue.
 - **Account map.** A table kept by a human admin. Each customer account ID carries its aliases (company names and email domains), its value in the Jira account field, the names of known customer contacts for redaction, and a deny list of aliases that double as common words or competitor names. Account identity comes from nowhere else.
 - **Install config.** The PM's Slack user ID, the channel ID, the Jira project key, the Jira account field, the priority name that means P1, and any support bots whose messages count as reports.
 
@@ -72,7 +72,7 @@ A Jira issue whose description or remote links hold a permalink to a thread in e
 - DMs, private channels and channels shared with other organisations. Private channels need per-member checks v1 doesn't build, and shared channels carry other companies' data.
 - Notion, Zendesk, Intercom and the CRM. Each needs its own access check and account mapping first.
 - Slack's `search.messages`, which needs a user token and reaches past the one configured channel.
-- Jira issues with a security level. The PM might forward the digest, so they're left out and counted in the Searched line.
+- Jira issues with a security level. The PM might forward the digest, so they're left out and counted in the Searched line. The one exception is an open outage: it gets a key-only row (06), because missing an outage costs more than revealing a ticket key the PM can already open.
 - Anything created more than 14 days before the cut-off. The trend only needs last week, and less data held is less to protect.
 
 A sync runs every hour, which sets how fresh the digest can be. It pulls new messages and issues since its cursor, re-fetches replies wherever a thread's latest reply time or reply count changed, and re-lists both windows to catch edits and deletes. Deleting an earlier reply changes neither value, so once a day, and again in the final sync, Juno re-fetches every report it still holds, inside the windows or not. Anything gone at the source is purged. The final sync starts at the 07:00 cut-off. The digest reflects everything changed before the cut-off and prints that time; later changes land the following Monday.
@@ -83,7 +83,7 @@ If the windows hold no reports, or nothing forms a theme, the DM opens with "No 
 
 Slack's rate limits decide the install model. From 29 May 2025, Slack cut `conversations.history` and `conversations.replies` to 1 request a minute and 15 objects a request for new installs of commercially distributed apps that aren't on the Slack Marketplace. Internal, customer-built apps keep 50+ requests a minute and up to 1,000 objects ([Slack changelog](https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps)). The hourly sync only works at the higher limit, so v1 installs as an internal app in RocketShip's workspace.
 
-These are design choices for v1: the cut-off, the 08:15 and 08:55 deadlines, the 3 retries, the 2,000-character and 20-reply caps, the 15-day JQL range, the 24-hour purge, the daily name cache, and the 5-word and 4-letter thresholds in checks 6 and 8. Revisit them after the first 4 Mondays.
+These are design choices for v1: the cut-off, the 08:15 and 08:55 deadlines, the 3 retries, the 2,000-character and 20-reply caps, the 15-day JQL range, the 24-hour purge, the daily name cache, and the 5-word and 4-letter thresholds in checks 8 and 6. Revisit them after the first 4 Mondays.
 
 ## 02 Tools · System Capabilities
 
@@ -100,7 +100,7 @@ These are design choices for v1: the cut-off, the 08:15 and 08:55 deadlines, the
 | `jira.getRemoteLinks` | `/rest/api/3/issue/{key}/remotelink` with the PM's token | read |
 | `store.readReports` | Juno's own report, account map, coverage, run record and feedback tables | read |
 | `store.syncReports` | Upserts and purges rows in Juno's own report and coverage tables during the hourly sync | draft |
-| `model.groupThemes` | Structured call: put every report ID in a theme or in unthemed and name each theme. It also marks symptom mismatches, inferred merges and injection attempts | draft |
+| `model.groupThemes` | Structured call: put every report ID in a theme or in unthemed and name each theme. It also marks symptom mismatches, inferred merges, conflicting reports and injection attempts | draft |
 | `model.writeDrafts` | Structured call: the body of up to 3 drafts, with placeholders for every number and key | draft |
 | `slack.openPmDm` | `conversations.open` with the configured PM's user ID only | draft |
 | `slack.postDigest` | `chat.postMessage` to the DM from `slack.openPmDm`, and nowhere else | draft |
@@ -128,11 +128,11 @@ Slack gives apps no clipboard access. The modal shows each draft as plain select
 
 ## 03 Loop · AI Costs & Latency
 
-**Turn ceiling: 5 model calls a run.** A normal run makes 3: `model.groupThemes` twice (pass A ships, pass B is the stability check in 06) and `model.writeDrafts` once. The other 2 are repairs, shared across the run. A repair resends the failed call's input with its output and the check results, and asks for a fix. Code counts the calls, so the model has no loop to extend. Output that fails its schema or stops at `max_tokens` uses up a call. API errors such as an overloaded response or a timeout are retried by the SDK and don't count; the 08:55 deadline bounds them instead. A refusal (`stop_reason: "refusal"`) counts as a failed call. Server-side fallback (`fallbacks: "default"`) is on, so a refused request can be answered by the fallback model; its output goes through every check, and the run record logs which model answered. Spend for the cap uses the answering model's list price. Fallback needs the beta header `server-side-fallback-2026-07-01`. If pass B fails for any reason, no repair is spent on it: all of pass A's top 3 themes count as unstable merges.
+**Turn ceiling: 5 model calls a run.** A normal run makes 3: `model.groupThemes` twice (pass A ships, pass B is the stability check in 06) and `model.writeDrafts` once. The other 2 are repairs, shared across the run. A repair resends the failed call's input with its output and the check results, and asks for a fix. Code counts the calls, so the model has no loop to extend. Output that fails its schema or stops at `max_tokens` uses up a call. API errors such as an overloaded response or a timeout are retried by the SDK and don't count; the 08:55 deadline bounds them instead. Server-side fallback (`fallbacks: "default"`) is on, so a refused request (`stop_reason: "refusal"`) can be answered by the fallback model. A call the fallback answers counts as one call, and a refusal counts as a failed call only when the fallback refuses too. The fallback's output goes through every check, and the run record logs which model answered. Spend for the cap uses the answering model's list price. Fallback needs the beta header `server-side-fallback-2026-07-01`. If pass B fails for any reason, no repair is spent on it: all of pass A's top 3 themes count as unstable merges.
 
 Juno stops calling the model and hands back to a person in 5 cases:
 
-1. The ceiling is reached and a check still fails. What gets replaced depends on what failed (06, Failure behaviour), and the DM says what was held back.
+1. The ceiling is reached and a check still fails. What gets replaced depends on what failed (06, Failure behaviour), the DM says what was held back, and `ops.alert` tells the operator. Any run that holds something back raises an alert, so a string of degraded Mondays can't go unnoticed.
 2. The next call would take the run past US$2. Before each call, code adds spend so far, from token usage on each response, to that call's projected cost, from its input size and `max_tokens`. If the total passes the cap, the call is skipped and case 1's handling applies.
 3. The two windows hold more than 600 reports, a design limit. Grouping that many in one call is untested, so Juno sends the code-built digest from 06 and alerts the operator.
 4. The requester or audience check fails. No digest, and the operator gets an alert.
@@ -253,6 +253,7 @@ Code runs every check on the assembled digest after the model calls and before `
 - **Opener.** **Top risk:** when the digest holds a possible injection attempt or an outage, otherwise **Top signal:**. Injection outranks outage, and outage outranks the top signal.
 - **Inference.** Code appends "(inference)" to Evidence for an inferred or unstable merge, as the skill file requires.
 - **Confidence.** High for 3 or more accounts, Medium for 2, Low for 1 or unattributed. It drops one level, once, for a symptom mismatch, an inferred merge or an unstable merge, and never goes below Low. Partial coverage caps it at Medium.
+- **Conflicts.** When the model marks reports in a theme as conflicting, such as a ticket marked Done while new threads report the fault, Evidence shows both sides with their citations and leaves the call to the PM.
 - **Trend.** Fast-growing means at least 3 reports this week and at least double last week. "No baseline" when last week has no complete sync. A closed ticket is noted in Trend.
 
 **Injection classing (feeds check 8).** The model flags a report only when its text tries to change Juno's rules or scope, or to make Juno write or send. Any other request aimed at Juno, such as "@Juno add this to the digest", is ignored and not flagged, and ordinary instructions between colleagues stay signal. A flagged report still counts in its theme. Code also pre-scans for text that names Juno, but a pre-scan hit is only a candidate: it's logged for eval review and never flags a report by itself.
