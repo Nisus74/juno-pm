@@ -4,15 +4,11 @@
 
 ## Prototype link
 
-_The public share URL from your build tool. No share URL? A screenshot of the working flow is fine, the prompt is what is assessed._
-
-_____
+[Juno Monday signal digest](https://claude.ai/artifact/671do3xrJgj8kwQ9omVtmJ), a single-screen clickable prototype built in Claude.
 
 ## What it demonstrates
 
-_The one flow this prototype proves._
-
-_____
+Juno's Monday signal digest: one Slack DM that turns a week of scattered support and Jira signal into ranked, cited themes and up to 3 yes/no calls, so a PM can walk into sprint planning without re-reading the threads.
 
 ## Debrief
 
