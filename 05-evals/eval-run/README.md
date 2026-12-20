@@ -23,9 +23,9 @@ Run `python3 score.py` from this folder to rebuild [`results.md`](results.md) an
 | Code can't catch a confident wrong merge | Control B renders "Login failures: 8 accounts, 9 reports" at High with no flag. None of the PRD's 10 checks looks at whether a merge makes sense | This is why the rubric needs a person |
 | The judge depends on the anchors | Round 1: it agreed with the labels on 8 of 14 digests for "doubt shown". All 6 disagreements were correct groupings of vaguely worded reports that it called unsupported. Rounds 2 and 3, on reworded anchors: 14 of 14, and it still failed control B. That's in-sample: the anchors were reworded on these same digests | The anchors now say what counts as a reasonable placement. I wrote both the reports and the labels, so a human reviewer has to confirm the rewording before the judge scores anything |
 
-## What's still missing
+## Next steps
 
-- **Human scores.** [`human/scores-template.csv`](human/scores-template.csv) lists all 14 digests. Travis and the support lead score them with the rubric, then compare against the judge and the labels.
+- **Human scores.** Before Juno is built, a person scores the 14 digests listed in [`human/scores-template.csv`](human/scores-template.csv) with the rubric and compares the result with the judge and the labels. It's outside this course submission.
 - **Drafts.** No `model.writeDrafts` output was generated, so the clarification question went unscored.
 - **Production setup.** A 120-report hard week on `claude-sonnet-5-5` through the API, with structured outputs and logged tokens, cost and latency, is the next run.
 - **Scale.** Two small synthetic weeks are a start, not proof. Real weeks and larger synthetic ones go into the golden set before launch.

@@ -14,9 +14,9 @@ The totals barely moved, and the reasons did. Each review scored the work as it 
 - **Review 2.** Claims ran ahead of the eval code: a rule written into the PRD wasn't in `score.py`, a judge count was off by one, and the M6 reading-time target was met by doing nothing. Changed: the scorer, the counts, a single go, iterate or stop rule shared by M6 and the PRD, and plainer level and loop reasoning.
 - **Review 3.** The "either pass" flag rule review 2 asked for made confidence flip more often, and the self-flag had never caught a real problem. The round 2 judge could see the eval findings. Changed: the rule was dropped and the flag marked unvalidated, the judge re-ran with only the Dimensions table, and "every code check" now says which checks actually ran.
 
-What none of the reviews could close from here, all three named:
+Next steps all three reviews named, left for after the course:
 
-- **Human scores.** The rubric has only been applied by a model judge. Travis and the support lead scoring [the 14 digests](../05-evals/eval-run/human/scores-template.csv) is the single biggest gain left.
+- **Human scores.** So far only a model judge has applied the rubric. The next step is a person scoring [the 14 digests](../05-evals/eval-run/human/scores-template.csv).
 - **A production-shaped run.** A 120-report hard week through the API on `claude-sonnet-5-5`, with structured outputs and measured tokens, cost and latency.
 - **A business case.** Juno v1 serves one PM. Nothing yet sizes the PM time saved or the route to the "thousands of untouched tickets" in the course brief.
 
