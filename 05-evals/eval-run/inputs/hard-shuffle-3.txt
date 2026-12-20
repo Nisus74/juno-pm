@@ -1,0 +1,24 @@
+<report id="R-207" source="slack" window="this" account="Acct-37">can't log in, customer says they've been waiting on our email for an hour. same as the others?</report>
+<report id="R-217" source="jira" window="this" account="Acct-46">TICK-4622 Performance: dashboard page slow to load, 20+ seconds.</report>
+<report id="R-222" source="slack" window="this" account="Acct-51">Acct-51 asking if login with Google is on the roadmap.</report>
+<report id="R-215" source="slack" window="this" account="Acct-44">Acct-44 finance needs their monthly extract and it keeps timing out, the page is slow and then gives up.</report>
+<report id="R-202" source="jira" window="this" account="Acct-31">TICK-4610 Login broken for enterprise customer. Error mentions assertion. Started after Tuesday deploy.</report>
+<report id="R-206" source="slack" window="this" account="Acct-35">Login problems at Acct-35: two users can't get in and say the link we send never shows up.</report>
+<report id="R-220" source="jira" window="this" account="Acct-49">TICK-4625 Duplicate events delivered to customer endpoint after retries.</report>
+<report id="R-211" source="jira" window="this" account="Acct-41">TICK-4618 Login issue: users signed out mid-session, have to log back in repeatedly. Same login complaints as other tickets?</report>
+<report id="R-210" source="slack" window="this" account="Acct-40">Acct-40 keeps having to log in again. They get in fine but get kicked out after a few minutes and lose their work.</report>
+<report id="R-214" source="jira" window="this" account="Acct-43">TICK-4620 Data export failing with timeout on large datasets.</report>
+<report id="R-224" source="slack" window="this" account="unattributed">Someone on a trial says the app feels slow on hotel wifi, probably nothing.</report>
+<report id="R-213" source="slack" window="this" account="Acct-42">Acct-42 can't download their data. Export spins forever then errors. Big tables only.</report>
+<report id="R-204" source="slack" window="this" account="Acct-36">Acct-36 users locked out since yesterday. They use Azure for sign in. Error page, then back to start.</report>
+<report id="R-209" source="slack" window="this" account="Acct-39">Acct-39 locked out of RocketShip. They asked for a new password and got nothing in their inbox, not even spam.</report>
+<report id="R-221" source="slack" window="this" account="Acct-50">Acct-50 says their downstream job ran twice off one event from us.</report>
+<report id="R-223" source="slack" window="this" account="Acct-52">Acct-52 wants an export to Parquet option.</report>
+<report id="R-201" source="slack" window="this" account="Acct-31">Acct-31 can't get in this morning. They go through Okta and end up back on our login page. Login is basically broken for them.</report>
+<report id="R-203" source="slack" window="this" account="Acct-33">another 'can't log in' from Acct-33, their IT says the IdP side looks fine and it's on us. single sign-on just bounces.</report>
+<report id="R-216" source="slack" window="this" account="Acct-45">Acct-45 says RocketShip is really slow this week, dashboards crawl and charts take ages.</report>
+<report id="R-212" source="slack" window="this" account="Acct-31">Acct-31 says besides the morning issue, the people who did get in are being signed out randomly. Login is a mess for them.</report>
+<report id="R-205" source="slack" window="this" account="Acct-34">Acct-34 user locked out, tried the forgot password thing, nothing came through. Can someone look at login?</report>
+<report id="R-218" source="slack" window="this" account="Acct-47">Slow again for Acct-47. The home dashboard takes half a minute. Times out sometimes.</report>
+<report id="R-219" source="slack" window="this" account="Acct-48">Acct-48 getting notified twice for every pipeline run. Their alerts channel is spammed.</report>
+<report id="R-208" source="jira" window="this" account="Acct-38">TICK-4614 Users unable to access account. Reset flow emails delayed or missing. Possibly related to login issues this week.</report>

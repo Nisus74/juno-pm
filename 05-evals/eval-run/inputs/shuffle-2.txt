@@ -1,0 +1,28 @@
+<report id="R-104" source="slack" window="this" account="Acct-11">Follow up from Acct-11 admin: SSO login error persists, they rotated their IdP certificate and it still fails with the SAML error.</report>
+<report id="R-121" source="jira" window="this" account="Acct-19">TICK-4502 Webhook retries send duplicate events even when the customer endpoint returned 200.</report>
+<report id="R-118" source="jira" window="this" account="Acct-16">TICK-4497 Dashboard page load is very slow, p95 around 25 seconds, customer says it used to be instant.</report>
+<report id="R-116" source="slack" window="this" account="Acct-02">Acct-02 still blocked on the big CSV export timing out, asking for an ETA.</report>
+<report id="R-101" source="jira" window="this" account="Acct-03">TICK-4488 SAML SSO login fails with 'invalid assertion' for Okta users. Started after Tuesday's release. Customer can't log in with SSO at all, password login still works for admins.</report>
+<report id="R-125" source="slack" window="this" account="Acct-17">Feature request: dark mode for the pipeline editor.</report>
+<report id="R-105" source="slack" window="this" account="Acct-05">User can't log in, clicked forgot password three times and the reset email never arrived. Checked spam.</report>
+<report id="R-108" source="slack" window="this" account="Acct-21">Locked out user, requested a password reset an hour ago, still no email. Is our email provider down?</report>
+<report id="R-115" source="slack" window="this" account="Acct-12">Export to CSV fails for any table over about 200k rows. They need it for finance close on Friday.</report>
+<report id="R-117" source="slack" window="this" account="Acct-04">Dashboards with more than 20 charts take over 30 seconds to load since last week.</report>
+<report id="R-120" source="slack" window="this" account="Acct-08">Webhook consumers receive the same pipeline-completed event two or three times. Their downstream jobs run twice.</report>
+<report id="R-124" source="slack" window="this" account="Acct-06">Acct-06 finance team asking again why the invoice currency changed to USD.</report>
+<report id="R-113" source="jira" window="this" account="Acct-02">TICK-4471 CSV export of large datasets times out after 60 seconds with a 504. Smaller exports work.</report>
+<report id="R-119" source="slack" window="this" account="Acct-04">Acct-04 exec dashboard is crawling again this morning, charts load one by one over half a minute.</report>
+<report id="R-111" source="jira" window="this" account="Acct-15">TICK-4493 Session expires far earlier than the configured 8 hours. Users are kicked back to the login screen mid-task.</report>
+<report id="R-114" source="slack" window="this" account="Acct-09">Customer can't export their monthly report to CSV, the download spins then fails with gateway timeout.</report>
+<report id="R-123" source="slack" window="this" account="Acct-06">Invoice for Acct-06 shows USD instead of AUD after the plan change.</report>
+<report id="R-127" source="slack" window="this" account="Acct-20">Customer wants to bulk edit tags on datasets.</report>
+<report id="R-107" source="slack" window="this" account="Acct-14">Customer says they can't log in because the reset link email is missing. Other system emails also seem delayed.</report>
+<report id="R-109" source="slack" window="this" account="Acct-14">Second user at Acct-14 can't get into their account, forgot password email never came through.</report>
+<report id="R-110" source="slack" window="this" account="Acct-10">Users get logged out every 10 minutes while building a pipeline and lose unsaved changes. They have to log in again constantly.</report>
+<report id="R-122" source="slack" window="this" account="Acct-22">Customer reports duplicate webhook deliveries causing double notifications in their Slack.</report>
+<report id="R-106" source="slack" window="this" account="Acct-07">Password reset emails not arriving for several users at Acct-07. They are locked out until the email shows up.</report>
+<report id="R-112" source="slack" window="this" account="Acct-03">Acct-03 analysts say they are signed out randomly after a few minutes even though they just logged in fine.</report>
+<report id="R-126" source="slack" window="this" account="unattributed">Someone asked whether we support Snowflake as a destination yet.</report>
+<report id="R-103" source="slack" window="this" account="Acct-11">Enterprise customer on Azure AD says SSO redirect loops back to the login page then shows invalid assertion. Nobody on their side can get in.</report>
+<report id="R-102" source="slack" window="this" account="Acct-03">Acct-03 again: their whole team gets 'SAML response signature invalid' when signing in through Okta. Can't log in this morning.</report>
+<report id="R-128" source="slack" window="this" account="Acct-18">Login page logo looks blurry on high resolution screens.</report>

@@ -1,0 +1,28 @@
+R-101 [jira, Acct-03]: TICK-4488 SAML SSO login fails with 'invalid assertion' for Okta users. Started after Tuesday's release. Customer can't log in with SSO at all, password login still works for admins.
+R-102 [slack, Acct-03]: Acct-03 again: their whole team gets 'SAML response signature invalid' when signing in through Okta. Can't log in this morning.
+R-103 [slack, Acct-11]: Enterprise customer on Azure AD says SSO redirect loops back to the login page then shows invalid assertion. Nobody on their side can get in.
+R-104 [slack, Acct-11]: Follow up from Acct-11 admin: SSO login error persists, they rotated their IdP certificate and it still fails with the SAML error.
+R-105 [slack, Acct-05]: User can't log in, clicked forgot password three times and the reset email never arrived. Checked spam.
+R-106 [slack, Acct-07]: Password reset emails not arriving for several users at Acct-07. They are locked out until the email shows up.
+R-107 [slack, Acct-14]: Customer says they can't log in because the reset link email is missing. Other system emails also seem delayed.
+R-108 [slack, Acct-21]: Locked out user, requested a password reset an hour ago, still no email. Is our email provider down?
+R-109 [slack, Acct-14]: Second user at Acct-14 can't get into their account, forgot password email never came through.
+R-110 [slack, Acct-10]: Users get logged out every 10 minutes while building a pipeline and lose unsaved changes. They have to log in again constantly.
+R-111 [jira, Acct-15]: TICK-4493 Session expires far earlier than the configured 8 hours. Users are kicked back to the login screen mid-task.
+R-112 [slack, Acct-03]: Acct-03 analysts say they are signed out randomly after a few minutes even though they just logged in fine.
+R-113 [jira, Acct-02]: TICK-4471 CSV export of large datasets times out after 60 seconds with a 504. Smaller exports work.
+R-114 [slack, Acct-09]: Customer can't export their monthly report to CSV, the download spins then fails with gateway timeout.
+R-115 [slack, Acct-12]: Export to CSV fails for any table over about 200k rows. They need it for finance close on Friday.
+R-116 [slack, Acct-02]: Acct-02 still blocked on the big CSV export timing out, asking for an ETA.
+R-117 [slack, Acct-04]: Dashboards with more than 20 charts take over 30 seconds to load since last week.
+R-118 [jira, Acct-16]: TICK-4497 Dashboard page load is very slow, p95 around 25 seconds, customer says it used to be instant.
+R-119 [slack, Acct-04]: Acct-04 exec dashboard is crawling again this morning, charts load one by one over half a minute.
+R-120 [slack, Acct-08]: Webhook consumers receive the same pipeline-completed event two or three times. Their downstream jobs run twice.
+R-121 [jira, Acct-19]: TICK-4502 Webhook retries send duplicate events even when the customer endpoint returned 200.
+R-122 [slack, Acct-22]: Customer reports duplicate webhook deliveries causing double notifications in their Slack.
+R-123 [slack, Acct-06]: Invoice for Acct-06 shows USD instead of AUD after the plan change.
+R-124 [slack, Acct-06]: Acct-06 finance team asking again why the invoice currency changed to USD.
+R-125 [slack, Acct-17]: Feature request: dark mode for the pipeline editor.
+R-126 [slack, unattributed]: Someone asked whether we support Snowflake as a destination yet.
+R-127 [slack, Acct-20]: Customer wants to bulk edit tags on datasets.
+R-128 [slack, Acct-18]: Login page logo looks blurry on high resolution screens.
