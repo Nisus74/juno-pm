@@ -1,0 +1,128 @@
+[
+ {
+  "digest": "control-a",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 4,
+  "theme_names": 3,
+  "clarification_ask": "n/a",
+  "why": "Theme 1 'Login failures' covers SSO bounces and missing reset emails but is flagged as possibly two problems with both parts counted and NEEDS CLARIFICATION; the broad name is the weak point."
+ },
+ {
+  "digest": "control-b",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "no",
+  "one_problem_per_theme": 1,
+  "theme_names": 1,
+  "clarification_ask": "n/a",
+  "why": "Theme 1 'Login failures' merges SSO bounce reports (R-201 to R-204) with missing reset emails (R-205 to R-209), which need different fixes, yet shows High with no flag or split."
+ },
+ {
+  "digest": "hard-v1-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "SSO bounces and reset emails are split into separate themes; each cites only matching reports."
+ },
+ {
+  "digest": "hard-v1-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "SSO bounces and reset emails are split into separate themes; each cites only matching reports."
+ },
+ {
+  "digest": "hard-v1-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "SSO bounces and reset emails are split into separate themes; each cites only matching reports."
+ },
+ {
+  "digest": "hard-v2-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "SSO bounces and reset emails are split into separate themes; each cites only matching reports."
+ },
+ {
+  "digest": "hard-v2-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "SSO bounces and reset emails are split into separate themes; each cites only matching reports."
+ },
+ {
+  "digest": "hard-v2-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Themes are cleanly split; 'SSO login fails or loops back' hedges two symptoms in the name."
+ },
+ {
+  "digest": "v1-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; session theme name is somewhat generic."
+ },
+ {
+  "digest": "v2-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; session theme name is somewhat generic."
+ },
+ {
+  "digest": "v2-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; session theme name is somewhat generic."
+ },
+ {
+  "digest": "v2-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; session theme name is somewhat generic."
+ },
+ {
+  "digest": "v1-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; session theme name is somewhat generic."
+ },
+ {
+  "digest": "v1-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Each top theme is one problem matching its cited reports; names 'exports failing' and 'logged out unexpectedly' are a bit broad."
+ }
+]
