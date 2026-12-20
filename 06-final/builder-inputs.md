@@ -20,8 +20,23 @@
 
 ## Reflection
 
-_Draft from what happened in this repo. Rewrite it in your own words before submitting, since the reflection is about your experience of the course._
+### Friction
 
-- **Friction:** Keeping six artefacts consistent. Every module changed a word another module depended on: the prototype's "Draft a spec" became "Draft a ticket", and the Module 4 Lab Guide's headings didn't match the repo template, which would have left the final builder empty. The hardest friction was honest scoring. My own test marked Reasoning Drift a pass while the rubric I wrote a module later scored the same digest a fail.
-- **Key learnings:** Give the model the smallest job you can. In Juno it groups reports and names themes, and code produces every number the PM might repeat. Write the rubric before you trust the tests, because judging the output is what shows whether the test asked the right question. And run the eval even when you think you know the answer: the failure I designed for never showed up, and one I hadn't thought of did.
-- **Main aha moment:** The first eval run. Twelve real groupings, and the model never merged the login reports I was sure it would. What it did instead was flag its own correct merges as guesses on some runs and not others, so the same evidence would have shown High one week and Medium the next. I'd spent two modules guarding against the wrong failure, and only measuring real output let me recognise which one was real.
+I came in with 25 years in B2B product leadership. Day to day I shape AI and analytics opportunities into roadmaps, business cases and board papers for a large enterprise, and I build agentic products hands on, with tracing, evals and coding agents as everyday tools. Most of the course put names on work I already do.
+
+The course is pitched at PMs new to AI, and it does that well. My main suggestion is to start earlier. The course begins at the skill file and the PRD, but most PMs I've led and worked with struggle before that point: framing the business outcome, setting strategy, building the business case, learning from user feedback and deciding what to prioritise. AI can help with every one of those steps, and a module there would serve PMs new to the role or new to leading more than anything downstream.
+
+For experienced practitioners, it could also go further:
+
+- **From rubric to pipeline.** Running evals on real traces, calibrating an LLM judge against human scores, and gating each release on a regression set.
+- **Cost per task.** Measuring cost and latency instead of estimating them, and feeding them into the business case.
+- **Agent security.** Prompt injection, tool scoping and least privilege, treated as design work rather than one guardrail line.
+- **Governance at enterprise scale.** Prioritising AI opportunities across business units and getting them through privacy, risk and regulatory review.
+
+### Key learnings
+
+The course gave me a vocabulary I can teach. The six harness surfaces, the permission tiers and the four-lever control panel are a clean way to explain AI product judgement to business leaders and junior PMs who don't share my background. In my role that's worth more than a new technique.
+
+### Main aha moment
+
+Testing the spec itself. I test products as a matter of course, but I'd never played a PRD through as the agent before any code existed. All three of my test cases failed on their first run, including one where a dropped Jira connection would have hidden an open outage behind a calm headline. I now treat a spec as a hypothesis to test, the same way I'd treat a feature.
