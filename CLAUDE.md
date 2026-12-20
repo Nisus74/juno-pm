@@ -30,8 +30,8 @@ Each module file is a template that gets **replaced, not edited**. Every lab has
 
 The modules build on each other and share vocabulary, so a change in one file often implies a change in another:
 
-- **The six harness surfaces** (01 Context, 02 Tools, 03 Loop, 04 Memory, 05 Permissions, 06 Verification) are defined in `03-harness-prd/prd.md`. The M4 Agent Control Panel's four levers are each tagged with the surface they act on: Stop Conditions (Loop), Structured Tool Outputs (Tools), Confidence Thresholds (Verification), North Star (Context).
-- **Side-effect classes** `read / draft / write / send` must stay consistent across the PRD's tool verb list (02 Tools), the PRD's permissions tier table (05 Permissions, tiers `auto / confirm / blocked`), and M4's Agency Permission and Access Control rules.
+- **The six harness surfaces** (01 Context, 02 Tools, 03 Loop, 04 Memory, 05 Permissions, 06 Verification) are defined in `03-harness-prd/prd.md`. The M4 Agent Control Panel's four settings are each tagged with the surface they act on: Stop condition (Loop), Tool output shape (Tools), Confidence threshold (Verification), North Star (Context). M4 uses the Lab Guide's headings (`## Agent Plan`, `## Control Panel`, `## Test Cases`), not the old template's, because the M6 builder reads those headings.
+- **Side-effect classes** `read / draft / write / send` must stay consistent across the PRD's tool verb list (02 Tools), the PRD's permissions tier table (05 Permissions, tiers `auto / confirm / blocked`), and M4's Confidence threshold and Wrong Action test case.
 - **The PRD's "Eval plan" section** is a stub that Module 5 fills: it should point to `05-evals/human-rubric.md` and its pass bar.
 - **The PRD's "Out of scope" section** is derived, not free-form: anything missing from the verb list plus any action tiered `blocked`.
 - **The M1 skill file** (Role, Task, Constraints, Format) defines Juno's core behaviour that the prototype (M2) and PRD (M3) should agree with.
