@@ -37,7 +37,7 @@ Each of these comes from something that happened in this repo, with the evidence
 - **Human eval rubric**, [`05-evals/human-rubric.md`](05-evals/human-rubric.md). The lab, in class.
 
 ### M6 · Prove the AI Feature Is Worth Keeping
-- **Final presentation**, `final-presentation.html`. Built in the **Final Project Deliverables Builder** from the files above, then committed here. Submit this repo's URL and the presentation (its GitHub Pages link or the file) on the learning platform.
+- **Final presentation**, [`final-presentation.html`](final-presentation.html), live at [nisus74.github.io/juno-pm/final-presentation.html](https://nisus74.github.io/juno-pm/final-presentation.html). Built in the **Final Project Deliverables Builder** from the files above, then committed here.
 - **Builder inputs**, [`06-final/builder-inputs.md`](06-final/builder-inputs.md). Cover, metrics plan and reflection, ready to paste into the builder.
 
 ---

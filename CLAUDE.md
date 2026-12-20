@@ -23,7 +23,7 @@ Each module file is a template that gets **replaced, not edited**. Every lab has
 - **M6** assembles the five deliverables plus a reflection on the course. Submission is the repo URL plus the presentation (GitHub Pages link or the file).
 - **Pre-reads.** Each module has a pre-read, which also names any extra tool to sign up for. Check `docs/course/` for it before working on a module. The class schedule (Dec 2026) is in `docs/course/00-overview.md`.
 - **Unfilled sections** are marked with `_____`, `_(missing)_`, or italic prompt text such as `_The one job Juno owns end-to-end._`.
-- **`final-presentation.html`** is listed in the README but does not exist yet. It comes from the external builder and gets committed afterwards; don't create it by hand.
+- **`final-presentation.html`** comes from the external builder (served by GitHub Pages from `main`). Regenerate it in the builder after changing any module file; don't edit it by hand.
 - The README's intended cadence is to commit one module's artifact per session.
 
 ## How the artifacts connect
