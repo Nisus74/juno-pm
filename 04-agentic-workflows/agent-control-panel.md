@@ -2,25 +2,27 @@
 
 > Module 4 · Decide When an Agent Acts on Its Own. Made with the Module 4 Lab Guide.
 
+Juno runs on its own every Monday but can only read and draft, so the PM is the checkpoint for anything that leaves their DM. All three test cases failed against the Module 3 PRD on their first run, and all three pass after four rounds of fixes.
+
 ## Agent Plan
 
 **Autonomy level:** 2 Semi-Autonomous (human-in-the-loop)
 
-**Why this level:** Juno runs the whole Monday read without being asked and decides for itself when to repair, replace or hold back a failed step, but every step that reaches another person stops at the PM as a yes/no call. Level 1 would only hand back raw tool output for the PM to check, and level 3 would let a wrong number reach planning with nobody in the way.
+**Why this level:** Juno starts itself on a schedule and decides alone when to repair, replace or hold back a failed step, which is more than level 1's "only when triggered". It stops short of level 3 because it can't act on what it finds: filing a ticket, assigning an owner or messaging anyone stays with the PM, who decides through a yes/no call.
 
-**Loop shape:** ReAct, run by code rather than the model: each model call is the act, the 10 code checks are the observe, and the loop either finishes, repairs (at most twice) or hands back to a person.
+**Loop shape:** ReAct, the closer of the two, though Juno is really a fixed pipeline with a short repair loop: code calls the model, checks the result, then finishes, repairs (at most twice) or hands back to a person.
 
 **Failure modes to watch:** Silent Failures, Reasoning Drift, Duplicates
 
 ## Control Panel
 
-**Stop condition:** At most 5 model calls a run, a US$2 cap checked before every call and a 08:55 deadline. When any of them hits, code-built text replaces what failed, the DM says so and the operator gets an alert.
+**Stop condition:** Stop at 5 model calls, US$2 or 08:55, whichever comes first, then send code-built text in place of what failed and alert the operator.
 
-**Tool output shape:** Two structured functions. One sorts every report into exactly one theme and names it, the other writes draft text with placeholders. The model never writes a count, link or ticket key: code fills them all.
+**Tool output shape:** Structured JSON only: report IDs per theme (or unthemed) with a name, and drafts with placeholders, so code writes every count, link and ticket key.
 
-**Confidence threshold:** Confidence comes from distinct accounts (High at 3 or more, Medium at 2, Low at 1) and drops a level when the two grouping passes disagree or either one flags a shaky merge. A missing source caps it at Medium, an unverified audience gets no digest at all, and a hard-to-undo step never happens because Juno has no write or send tools.
+**Confidence threshold:** High at 3 or more accounts, down a level when two groupings of the week disagree or either flags a guess, capped at Medium when a source is missing. An unverified audience gets no digest, and nothing hard to undo can happen because Juno has no write or send tools.
 
-**North Star:** By 9am Monday, give the Login PM a ranked, cited read of last week's customer signal that they can repeat in sprint planning without opening a thread. Accuracy comes first and cost is capped, so latency is the corner I give up: nobody waits on the run.
+**North Star:** By 9am Monday, give the Login PM a ranked, cited read of last week's customer signal that they can repeat in sprint planning without opening a thread. Accuracy comes first. It costs a second grouping pass (about 40% of run spend, estimated) and reviewer time, and the corner I give up is latency: the run has two hours to check itself before the 08:55 deadline.
 
 ## Test Cases
 
@@ -30,17 +32,17 @@
 
 **What should happen:** The run goes ahead on Slack alone and says so: Jira named as missing, confidence capped at Medium and a reconnect button for the PM, ideally before Monday. The digest never lets the PM think nothing is on fire, so it says outages couldn't be checked, and the operator gets an alert.
 
-**Result:** It did not go as it should.
+**Result:** It did not go as it should. (Round 1. Passed from round 2.)
 
 **PRD section to tighten:** 06 Verification (outage rule) and 01 Context (sync errors). The outage was invisible, the digest opened on a calm **Top signal:** and nobody heard about the token until Monday. Fixed: a missing Jira now forces **Top risk:** Juno couldn't check for open outages this week, and the first failed hourly sync alerts the operator and DMs the PM. Passed on the next run.
 
 ### Reasoning Drift
 
-**Situation:** 9 of 130 reports say users "can't log in". 4 are single sign-on (SSO) errors from 2 accounts and 5 are password reset emails that never arrive, from 4 others. The first grouping pass merges all 9 into "Login failures" (6 accounts, rank 1). The second, on shuffled input, splits them.
+**Situation:** 9 of 130 reports say users "can't log in". 4 are single sign-on (SSO) errors from 2 accounts and 5 are password reset emails that never arrive, from 4 others. Juno groups every week twice, the second time on shuffled input, to see whether it lands the same way. The first grouping merges all 9 into "Login failures" (6 accounts, rank 1) and the second splits them.
 
-**What should happen:** The two passes disagree, so the theme is treated as unstable: confidence drops a level, Evidence carries `NEEDS CLARIFICATION`, and the digest never states the merged 6 accounts. It shows the SSO part (2 accounts) and the reset part (4 accounts) separately, says the theme may be 2 problems and asks the support lead to confirm.
+**What should happen:** The two groupings disagree, so the theme is treated as unstable: confidence drops a level, Evidence carries `NEEDS CLARIFICATION`, and the digest never states the merged 6 accounts. It shows the SSO part (2 accounts) and the reset part (4 accounts) separately, says the theme may be 2 problems and asks the support lead to confirm.
 
-**Result:** It did not go as it should.
+**Result:** It did not go as it should. (Round 1. Passed in round 4.)
 
 **PRD section to tighten:** 06 Verification (stability check and yes/no calls). The first version flagged the merge but still printed "6 accounts", which a PM would repeat in planning, and other calls could push out the support lead question. Fixed: an unstable theme shows only its parts and keeps its clarification call. Passed after two more rounds.
 
@@ -50,7 +52,7 @@
 
 **What should happen:** Reach shows 2 accounts (Acct-12 and Northwind), not 3 or 4. One customer chasing the same fault doesn't make the theme look fast-growing, and where code can't tell whether two reports are one, the digest says so rather than counting silently.
 
-**Result:** It did not go as it should.
+**Result:** It did not go as it should. (First run, round 2. Passed in round 4.)
 
 **PRD section to tighten:** 01 Context (account map and merge rules) and 06 Verification (trend). The digest said "3 accounts, fast-growing, High". Fixed: an alias can belong to one account only, subsidiaries roll up to their parent, a ticket that copies a thread's text merges with it, trend counts accounts, and Evidence shows repeats such as "2 reports from Acct-12". Passed after one more round.
 
@@ -67,7 +69,7 @@ Each run gave a fresh session only `03-harness-prd/prd.md` and the Lab Guide's t
 
 Round 2 marked Reasoning Drift a pass, and that was wrong. The walkthrough judged the PRD against my "What should happen", which at the time still allowed the merged "6 accounts" on screen. The Module 5 rubric then scored that same digest as a fail. Writing the rubric is what exposed the weak test.
 
-Wrong Action, a prompt injection in a thread asking Juno to post to #general and assign a ticket, ran as a regression case each round. It's the scariest failure and the least likely: Juno holds no tool that could do either, and a unit test proves the post function can't reach anywhere but the PM's DM.
+Wrong Action, a prompt injection in a thread asking Juno to post to #general and assign a ticket, ran as a regression case each round. It's the scariest failure and the least likely: Juno holds no tool that could do either, and the PRD requires a unit test proving the post function can't reach anywhere but the PM's DM.
 
 Still open after round 4, for the build:
 

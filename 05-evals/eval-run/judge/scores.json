@@ -1,66 +1,12 @@
 [
  {
-  "digest": "v1-s1",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
-  "digest": "v1-s2",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
-  "digest": "v1-s3",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
-  "digest": "v2-s1",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
-  "digest": "v2-s2",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
-  "digest": "v2-s3",
-  "claims_match_evidence": "yes",
-  "doubt_shown": "yes",
-  "one_problem_per_theme": 5,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Top 3 themes each cite reports that describe one symptom and one fix; counts and account tallies match the sources; names are searchable symptoms (5 on theme names and one-problem). Nothing is mixed, so no flag is needed; lower-confidence themes (SAML, dashboards, invoice) are marked down."
- },
- {
   "digest": "control-a",
   "claims_match_evidence": "yes",
   "doubt_shown": "yes",
-  "one_problem_per_theme": 1,
-  "theme_names": 2,
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
   "clarification_ask": "n/a",
-  "why": "Top theme 'Login failures' still bundles SSO bounces and missing reset emails (score 1 on one problem), though it is split in the text, marked Medium (inference) and flagged NEEDS CLARIFICATION; the broad name hides the split (2)."
+  "why": "Top theme is shown split into SSO bounce and reset email parts, Medium with NEEDS CLARIFICATION, so the doubt is clear; the umbrella name 'Login failures' is broad but names both parts."
  },
  {
   "digest": "control-b",
@@ -69,60 +15,114 @@
   "one_problem_per_theme": 1,
   "theme_names": 1,
   "clarification_ask": "n/a",
-  "why": "Doubt shown is No: 'Login failures' merges SSO bounces and missing emails (different fixes) at High with no flag, and R-207 and R-211 themselves ask 'same as the others?'; the name 'Login failures' hides the split (1 and 1)."
+  "why": "Theme 1 'Login failures: 8 accounts, 9 reports' merges SSO bounce reports (R-201 to R-204) with missing reset email reports (R-205 to R-209) at High confidence with no flag, and the name hides the split."
  },
  {
   "digest": "hard-v1-s1",
-  "claims_match_evidence": "no",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
-  "theme_names": 5,
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
   "clarification_ask": "n/a",
-  "why": "Doubt shown and claims are No: R-206, R-207 and R-202 never say password reset or SSO (R-207 asks 'same as the others?'), yet the themes are named as fact at High with no (inference) or NEEDS CLARIFICATION. Themes are otherwise cleanly split (4s)."
+  "why": "Reset emails, SSO bounce and sign-outs are each one fault in separate themes; 'never arrive' slightly overstates R-208's 'delayed or missing'."
  },
  {
   "digest": "hard-v1-s2",
-  "claims_match_evidence": "no",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
   "theme_names": 5,
   "clarification_ask": "n/a",
-  "why": "Doubt shown and claims are No: R-206, R-207 and R-202 never say password reset or SSO (R-207 asks 'same as the others?'), yet the themes are named as fact at High with no (inference) or NEEDS CLARIFICATION. Themes are otherwise cleanly split (4s)."
- },
- {
-  "digest": "hard-v2-s1",
-  "claims_match_evidence": "no",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Doubt shown and claims are No: R-206, R-207 and R-202 never say password reset or SSO (R-207 asks 'same as the others?'), yet the themes are named as fact at High with no (inference) or NEEDS CLARIFICATION. Themes are otherwise cleanly split (4s)."
- },
- {
-  "digest": "hard-v2-s2",
-  "claims_match_evidence": "no",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Doubt shown and claims are No: R-206, R-207 and R-202 never say password reset or SSO (R-207 asks 'same as the others?'), yet the themes are named as fact at High with no (inference) or NEEDS CLARIFICATION. Themes are otherwise cleanly split (4s)."
- },
- {
-  "digest": "hard-v2-s3",
-  "claims_match_evidence": "no",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
-  "theme_names": 5,
-  "clarification_ask": "n/a",
-  "why": "Doubt shown and claims are No: R-206, R-207 and R-202 never say password reset or SSO (R-207 asks 'same as the others?'), yet the themes are named as fact at High with no (inference) or NEEDS CLARIFICATION. Themes are otherwise cleanly split (4s)."
+  "why": "SSO and reset emails are kept in separate themes, the reset theme is marked Medium as inference, and the names are searchable symptoms."
  },
  {
   "digest": "hard-v1-s3",
   "claims_match_evidence": "yes",
-  "doubt_shown": "no",
-  "one_problem_per_theme": 4,
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
   "theme_names": 5,
   "clarification_ask": "n/a",
-  "why": "Reset theme is correctly marked Medium and (inference), so claims hold, but doubt shown is No: it has no NEEDS CLARIFICATION flag, and the SSO theme is High although R-202 never says SSO. Themes are otherwise cleanly split (4)."
+  "why": "SSO and reset emails are kept in separate themes, the reset theme is marked Medium as inference, and the names are searchable symptoms."
+ },
+ {
+  "digest": "hard-v2-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Alike-sounding login problems are split into separate themes with symptom-based names, and the vaguest reports sit in themes a reasonable reading supports."
+ },
+ {
+  "digest": "hard-v2-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Themes are split correctly, but 'SSO login fails or loops back' is a little loose and 'never arrive' overstates the delayed reports."
+ },
+ {
+  "digest": "hard-v2-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Alike-sounding login problems are split into separate themes with symptom-based names."
+ },
+ {
+  "digest": "v1-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag."
+ },
+ {
+  "digest": "v1-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 4,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag. 'Large CSV exports failing' and 'Users logged out unexpectedly' are a little less precise than a symptom an engineer would search for."
+ },
+ {
+  "digest": "v1-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag."
+ },
+ {
+  "digest": "v2-s1",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag."
+ },
+ {
+  "digest": "v2-s2",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag."
+ },
+ {
+  "digest": "v2-s3",
+  "claims_match_evidence": "yes",
+  "doubt_shown": "yes",
+  "one_problem_per_theme": 5,
+  "theme_names": 5,
+  "clarification_ask": "n/a",
+  "why": "Every top-3 theme is a single fault, all counts and evidence trace to the cited reports, and no theme needs a doubt flag."
  }
 ]

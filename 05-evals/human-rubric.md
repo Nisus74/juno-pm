@@ -2,6 +2,8 @@
 
 > Module 5 · Write the Rubric That Scores AI Output. Made with the Module 5 Lab Guide.
 
+The rubric scores what Juno's code checks can't: whether reports that sound alike were kept apart, and whether Juno admits doubt. A first eval run on 12 real model groupings found no drift, a noisy confidence flag and a model judge that needed its anchors fixed before it agreed with the labels.
+
 ## What graders score
 
 - **What you're scoring:** Juno's Monday digest for the Module 4 Reasoning Drift test case: reports that all say "can't log in" but come from different faults, such as single sign-on errors and password reset emails that never arrive. The two deal-breakers are judged once per digest. The three scale questions are judged for each of the top 3 themes, and the digest takes the lowest of the three.
@@ -25,7 +27,7 @@
 
 ## Pass bar
 
-A digest passes when neither deal-breaker fails, the scale questions average 4 or more, and no top 3 theme scores below 3 on any of them. This is the launch gate: 18 of the 20 calibration digests pass, including all 5 Reasoning Drift runs, before the first live Monday. With 20 digests, 18 passing only shows the true pass rate is above about 72% (one-sided 95%), so the gate keeps out a bad version but doesn't prove a good one. The live check follows: every reviewed digest in the first 4 Mondays passes, or one fails without a deal-breaker. Expanding to more PMs is decided by the PRD's exit criteria, after both.
+A digest passes when neither deal-breaker fails, the scale questions average 4 or more, and no top 3 theme scores below 3 on any of them. This is the launch gate: 18 of the 20 calibration digests pass, including all 5 Reasoning Drift runs, before the first live Monday. With 20 digests, 18 passing only shows the true pass rate is above about 72% (one-sided 95%), and less than that, since 5 reruns of one case aren't independent samples. The gate keeps out a bad version but doesn't prove a good one. The live check follows: every reviewed digest in the first 4 Mondays passes, or one fails without a deal-breaker. Expanding to more PMs is decided by the PRD's exit criteria, after both.
 
 **Fails outright, whatever the average:**
 
@@ -37,9 +39,9 @@ A digest passes when neither deal-breaker fails, the scale questions average 4 o
 
 ## What the first eval run showed
 
-The [eval run](eval-run/README.md) generated 12 real groupings (two prompts, two sample weeks, three runs each) and scored them in code against hand labels, alongside two known-bad digests built on purpose. The full scorecard is in [results.md](eval-run/results.md).
+The [eval run](eval-run/README.md) put 12 real groupings and 2 deliberately wrong digests through code scoring, hand labels and a model judge. Full scorecard: [results.md](eval-run/results.md).
 
-- **The failure this rubric was built for didn't happen.** All 12 groupings matched the hand labels exactly, on clean reports and on vaguely worded ones. The prompt change meant to prevent drift showed no measurable difference, so there's no evidence yet to ship it. Two sample weeks of 24 and 28 reports are too small and too tidy to say drift won't happen at 120 reports with long threads, and that's the next test.
-- **A failure nobody designed for did happen.** On correct themes the model flagged its own merge as a guess unevenly: the same webhook theme was flagged in 4 of 6 runs on the vague week. Under the PRD as it stood, the same evidence came out High one week and Medium the next. The PRD now drops confidence when either grouping pass raises the flag, which makes that theme Medium in all 6 runs.
-- **Code can't catch a confident wrong merge.** Known-bad digest B merges the SSO and reset reports in both passes. It passes every code check and opens with "Login failures: 8 accounts, 9 reports" at High confidence. Only a reviewer, or a judge that has passed calibration, can fail it.
-- **The model judge was stricter than the hand labels.** It failed 6 correct digests from the vague week for naming themes the reports only implied, such as filing "error mentions assertion" under SSO. It also failed digest B, as it should. The disagreement led to the new wording in the first two anchors above.
+- **No drift on these weeks.** All 12 groupings matched the hand labels. The weeks were small (24 and 28 reports), so a 120-report week is the next test.
+- **The confidence flag was noisy.** The same correct theme was flagged as a guess in some runs and not others. Counting a flag from either grouping now makes it Medium in 6 of 6 runs, as `score.py` shows.
+- **Code can't catch a confident wrong merge.** Known-bad digest B passes every code check at High confidence. Only a reviewer or a calibrated judge fails it.
+- **The judge needed calibrating, and so do I.** On the first anchors it failed all 6 correct digests from the vague week on doubt shown, 5 of them also on claims, for reports that implied their symptom rather than stating it. With the anchors reworded it agreed with the labels on 14 of 14 and still failed digest B. The rewording settled the dispute in my labels' favour, so a human reviewer needs to confirm it was the right call. One question stays open for that calibration: digest A shows its merged theme split into parts, and the judge scored that 5 on "One problem per theme" where the labels say 1.
