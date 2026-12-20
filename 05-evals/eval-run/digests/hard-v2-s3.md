@@ -5,6 +5,6 @@
 - 3. *Users signed out mid-session*: 3 accounts, 3 reports. High. Evidence: R-210, R-211, R-212
 - 4. *Large data exports time out*: 3 accounts, 3 reports. High. Evidence: R-213, R-214, R-215
 - 5. *Dashboard pages slow to load*: 3 accounts, 3 reports. High. Evidence: R-216, R-217, R-218
-- 6. *Duplicate events and notifications*: 3 accounts, 3 reports. Medium. Evidence: R-219, R-220, R-221 (inference)
+- 6. *Duplicate events and notifications*: 3 accounts, 3 reports. High. Evidence: R-219, R-220, R-221
 
 _Searched: 24 reports, 3 unthemed._

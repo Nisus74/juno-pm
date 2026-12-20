@@ -2,7 +2,7 @@
 
 > Module 4 · Decide When an Agent Acts on Its Own. Made with the Module 4 Lab Guide.
 
-Juno runs on its own every Monday but can only read and draft, so the PM is the checkpoint for anything that leaves their DM. All three test cases failed against the Module 3 PRD on their first run, and all three pass after four rounds of fixes.
+Juno runs on its own every Monday but can only read and draft, so the PM is the checkpoint for anything that leaves their DM. All three test cases failed against the Module 3 PRD on their first run, and all three pass after three rounds of fixes.
 
 ## Agent Plan
 
@@ -20,9 +20,9 @@ Juno runs on its own every Monday but can only read and draft, so the PM is the 
 
 **Tool output shape:** Structured JSON only: report IDs per theme (or unthemed) with a name, and drafts with placeholders, so code writes every count, link and ticket key.
 
-**Confidence threshold:** High at 3 or more accounts, down a level when two groupings of the week disagree or either flags a guess, capped at Medium when a source is missing. An unverified audience gets no digest, and nothing hard to undo can happen because Juno has no write or send tools.
+**Confidence threshold:** High at 3 or more accounts, down a level when two groupings of the week disagree or the model flags a guess, capped at Medium when a source is missing. An unverified audience gets no digest, and nothing hard to undo can happen because Juno has no write or send tools.
 
-**North Star:** By 9am Monday, give the Login PM a ranked, cited read of last week's customer signal that they can repeat in sprint planning without opening a thread. Accuracy comes first. It costs a second grouping pass (about 40% of run spend, estimated) and reviewer time, and the corner I give up is latency: the run has two hours to check itself before the 08:55 deadline.
+**North Star:** By 9am Monday, give the Login PM a ranked, cited read of last week's customer signal that they can repeat in sprint planning without opening a thread. Accuracy comes first. It costs a second grouping pass (about 40% of run spend, estimated) and reviewer time, and the corner I give up is latency: the run has 40 minutes, from 08:15 to 08:55, to check itself.
 
 ## Test Cases
 
@@ -52,9 +52,9 @@ Juno runs on its own every Monday but can only read and draft, so the PM is the 
 
 **What should happen:** Reach shows 2 accounts (Acct-12 and Northwind), not 3 or 4. One customer chasing the same fault doesn't make the theme look fast-growing, and where code can't tell whether two reports are one, the digest says so rather than counting silently.
 
-**Result:** It did not go as it should. (First run, round 2. Passed in round 4.)
+**Result:** It did not go as it should. (First run in round 2. Failed again in round 3, passed in round 4.)
 
-**PRD section to tighten:** 01 Context (account map and merge rules) and 06 Verification (trend). The digest said "3 accounts, fast-growing, High". Fixed: an alias can belong to one account only, subsidiaries roll up to their parent, a ticket that copies a thread's text merges with it, trend counts accounts, and Evidence shows repeats such as "2 reports from Acct-12". Passed after one more round.
+**PRD section to tighten:** 01 Context (account map and merge rules) and 06 Verification (trend). The digest said "3 accounts, fast-growing, High". Fixed: an alias can belong to one account only, subsidiaries roll up to their parent, a ticket that copies a thread's text merges with it, trend counts accounts, and Evidence shows repeats such as "2 reports from Acct-12". Passed in round 4.
 
 ## How these were tested
 
@@ -76,3 +76,4 @@ Still open after round 4, for the build:
 - **A missed injection flag has no run-time backstop.** Code checks that every flag gets a Risks row, but if the model misses one, only the red-team set in CI would catch it.
 - **Repeat alerts.** The PRD doesn't yet say whether every hourly sync that hits the same expired token alerts the operator again.
 - **Block budget.** Slack's 50-block limit was sized before split rows existed and needs re-checking.
+- **Small themes.** The 0.6 stability threshold calls a 3-report theme unstable if one report moves, which could flood the digest with `NEEDS CLARIFICATION`. Tune it on the golden set.

@@ -1,4 +1,4 @@
-You are a reviewer scoring Juno's Monday digests with the rubric in /home/claude/juno-pm/05-evals/human-rubric.md (read its Dimensions table and anchors first, and nothing else in that folder's parent).
+You are a reviewer scoring Juno's Monday digests with the rubric in /home/claude/juno-pm/05-evals/eval-run/prompts/rubric-dimensions.md (read it first). Do not open /home/claude/juno-pm/05-evals/human-rubric.md or any README.
 
 For each digest file listed below, read the digest and the matching source reports, then score it. Score each digest on its own; don't compare digests. You don't know how the digests were produced, and some may be deliberately wrong.
 

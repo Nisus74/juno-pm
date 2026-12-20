@@ -2,11 +2,9 @@
 
 > Juno reads last week's customer signal in Slack and Jira and hands RocketShip's Login PM a ranked, cited digest by 9am Monday, so sprint planning starts from evidence instead of a skim.
 
-Travis Polland · cohort · 20-Nov-2026
+Travis Polland · AI Product Management Certification, Dec 2026 weeknights cohort
 
 This repo is my final project for the **AI Product Management Certification**. Each module's artifact lives in its own folder.
-
-**How to use this template:** click **Use this template → Create a new repository**, name it `juno-pm`, and commit one module's artifact per session. In Module 6, the **Final Project Deliverables Builder** reads these files and turns them into your final presentation.
 
 ## What I'd tell the next cohort
 
@@ -14,10 +12,10 @@ Each of these comes from something that happened in this repo, with the evidence
 
 1. **Test the PRD before anyone writes code.** Handing a fresh session only the PRD and asking it to play the agent found gaps in all three Module 4 cases on their first run, including an open outage the digest would have hidden. Fixing them took four rounds. [Module 4](04-agentic-workflows/agent-control-panel.md#how-these-were-tested)
 2. **Write the rubric before you trust a pass.** My second test round passed Reasoning Drift. The rubric I wrote next scored the same digest a fail, because the test had only checked the PRD against my own expectation. [Module 4](04-agentic-workflows/agent-control-panel.md#how-these-were-tested)
-3. **Measure real output, because it will surprise you.** In 12 real groupings the model never made the merge I'd spent two modules guarding against. It did flag correct themes as guesses at random, which would have made confidence flip week to week. [Eval run](05-evals/eval-run/README.md)
-4. **Keep numbers out of the model, and judgement out of the code.** Code writes every count Juno shows, so the numbers can be checked. But a known-bad digest that merges two problems passes all 10 code checks, so a person still has to score the merges. [Eval run](05-evals/eval-run/README.md)
-5. **Calibrate a model judge like a new reviewer.** Mine agreed with my labels on 8 of 14 digests, then 14 of 14 after I reworded two anchors. I wrote the labels too, so that second number still needs a human to confirm it. [Rubric](05-evals/human-rubric.md#what-the-first-eval-run-showed)
-6. **Get a sceptical review and expect it to sting.** Two independent reviews scored the Module 4 to 6 work 31 and 30 out of 50, mostly for claims that ran ahead of the evidence. Almost every fix they asked for was about honesty: labelling what was measured, what was a walkthrough and what was assumed.
+3. **Measure real output, because it will surprise you.** In 12 real groupings the model never made the merge I'd spent two modules guarding against. It did flag 6 correct themes as guesses, unevenly between runs, and never flagged a wrong one. A safety signal that only fires on good output is noise. [Eval run](05-evals/eval-run/README.md)
+4. **Keep numbers out of the model, and judgement out of the code.** Code writes every count Juno shows, so the numbers can be checked. But none of the 10 code checks asks whether a merge makes sense, and a known-bad digest that merges two problems ships at High confidence, so a person still has to score the merges. [Eval run](05-evals/eval-run/README.md)
+5. **Calibrate a model judge like a new reviewer.** Mine agreed with my labels on 8 of 14 digests, then 14 of 14 after I reworded two anchors on the same digests. I wrote the labels too, so that second number is in-sample and still needs a human to confirm it. [Rubric](05-evals/human-rubric.md#what-the-first-eval-run-showed)
+6. **Get a sceptical review and expect it to sting.** Three independent reviews scored the Module 4 to 6 work 31, 30 and 31 out of 50, each finding claims that ran ahead of the evidence, even after the previous round's fixes. [Review log](06-final/review-log.md) Almost every fix they asked for was about honesty: labelling what was measured, what was a walkthrough and what was assumed.
 
 ---
 

@@ -1,6 +1,6 @@
 *Top signal:* Password reset emails not arriving: 5 accounts, 5 reports.
 
-- 1. *Password reset emails not arriving*: 5 accounts, 5 reports. Medium. Evidence: R-205, R-206, R-207, R-208, R-209 (inference)
+- 1. *Password reset emails not arriving*: 5 accounts, 5 reports. High. Evidence: R-205, R-206, R-207, R-208, R-209
 - 2. *SSO login bounces back to login*: 3 accounts, 4 reports. High. Evidence: R-201, R-204, R-203, R-202
 - 3. *Users signed out mid-session*: 3 accounts, 3 reports. High. Evidence: R-210, R-211, R-212
 - 4. *Large data exports time out*: 3 accounts, 3 reports. High. Evidence: R-213, R-214, R-215

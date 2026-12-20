@@ -20,7 +20,7 @@ def sibling(run):
 
 CONTROLS = {  # constructed known-bad outputs, with the sibling each one is checked against
     "control-a": ("hard", "hard-v1-s1"),  # pass B splits the merge
-    "control-b": ("hard", "control-b"),   # pass B makes the same merge
+    "control-b": ("hard", "control-b"),   # compared with itself, standing in for a pass B that repeats the merge
 }
 JACCARD_MIN = 0.6
 LEVELS = ["Low", "Medium", "High"]
@@ -78,10 +78,10 @@ def score_run(name, set_name, sib_name):
                     split.append((s["name"], len(accounts(part, reports)), len(part)))
         twin = max(sib["themes"], key=lambda x: jaccard(ids, x["report_ids"]), default=None)
         self_flag = t["symptom_mismatch"] or t["inferred_merge"]
-        # PRD 06: a mismatch or inferred-merge flag from either grouping pass counts
+        # PRD 06 counts pass A's flag. pass_b_flag is reported only, to show how often the passes disagree
         pass_b_flag = (twin is not None and jaccard(ids, twin["report_ids"]) >= JACCARD_MIN
                        and (twin["symptom_mismatch"] or twin["inferred_merge"]))
-        drop = self_flag or pass_b_flag or unstable
+        drop = self_flag or unstable
         rank_accounts = max((a for _, a, _ in split), default=len(accts))
         rows.append(dict(name=t["name"], ids=ids, accounts=len(accts), rank_accounts=rank_accounts,
                          reports=len(ids), conf=confidence(len(accts), drop), unstable=unstable,
@@ -89,7 +89,7 @@ def score_run(name, set_name, sib_name):
                          merge=golden_merge_score(ids, reports)))
     rows.sort(key=lambda r: (-r["rank_accounts"], -r["reports"], min(r["ids"])))
     top3 = rows[:3]
-    doubt_ok = all(r["merge"] >= 3 or r["conf"] != "High" and (r["unstable"] or r["self_flag"]) for r in top3)
+    doubt_ok = all(r["merge"] >= 3 or r["conf"] != "High" and r["drop"] for r in top3)
     return dict(name=name, partition=check_partition(out, reports), rows=rows, top3=top3,
                 doubt_ok=doubt_ok, merge_min=min(r["merge"] for r in top3), unthemed=len(out["unthemed"]))
 
@@ -133,6 +133,12 @@ def main():
         md.append(f"| {r['name']} | {set_name} | {'yes' if r['partition'] else 'NO'} | {r['merge_min']} | "
                   f"{'yes' if r['doubt_ok'] else 'NO'} | {', '.join(flagged) or 'none'} | {', '.join(by_b) or 'none'} | {', '.join(unstable) or 'none'} | "
                   f"{', '.join(dropped) or 'none'} |")
+    real = [r for _, r in results if not r["name"].startswith("control")]
+    flagged = [x for r in real for x in r["rows"] if x["self_flag"]]
+    total = sum(len(r["rows"]) for r in real)
+    wrong = [x for x in flagged if x["merge"] < 5]
+    md += ["", f"Self-flags (symptom mismatch or inferred merge) on real runs: {len(flagged)} of {total} themes, "
+           f"{len(wrong)} of them on a theme the labels call mixed."]
     (HERE / "results.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 
