@@ -1,6 +1,6 @@
 # Juno PM, by Travis Polland
 
-> _(one-line pitch: what Juno does, for whom, in one sentence)_
+> Juno reads last week's customer signal in Slack and Jira and hands RocketShip's Login PM a ranked, cited digest by 9am Monday, so sprint planning starts from evidence instead of a skim.
 
 Travis Polland · cohort · 20-Nov-2026
 
@@ -29,6 +29,7 @@ This repo is my final project for the **AI Product Management Certification**. E
 
 ### M6 · Prove the AI Feature Is Worth Keeping
 - **Final presentation**, `final-presentation.html`. Built in the **Final Project Deliverables Builder** from the files above, then committed here. Submit this repo's URL and the presentation (its GitHub Pages link or the file) on the learning platform.
+- **Builder inputs**, [`06-final/builder-inputs.md`](06-final/builder-inputs.md). Cover, metrics plan and reflection, ready to paste into the builder.
 
 ---
 
@@ -46,8 +47,10 @@ juno-pm/
 │   └── prd.md                         ← M3: AI PRD specifying all six harness surfaces
 ├── 04-agentic-workflows/
 │   └── agent-control-panel.md         ← M4: Agent Control Panel
-└── 05-evals/
-    └── human-rubric.md                ← M5 lab: human eval rubric
+├── 05-evals/
+│   └── human-rubric.md                ← M5 lab: human eval rubric
+└── 06-final/
+    └── builder-inputs.md              ← M6: metrics plan and reflection for the builder
 ```
 
 ---
