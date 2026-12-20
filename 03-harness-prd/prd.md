@@ -286,9 +286,13 @@ Whether the merges make sense and the drafts are worth sending is a human call. 
 
 ## Eval plan
 
-_Stub. Module 5 fills this in: the human eval rubric in `05-evals/human-rubric.md`, with its pass bar._
+Three layers, cheapest first. Each one judges only what the layer below can't.
 
-Until then, the 10 deterministic checks in 06 run in CI against the golden set, and the exit criteria in 06 decide whether v1 goes to more PMs.
+- **Automated.** The 10 code checks in 06 run on every digest and in CI against the golden set and the red-team set. They prove the numbers, links, redaction and audience. They can't tell whether a merge makes sense.
+- **Human evaluation.** The rubric in [`05-evals/human-rubric.md`](../05-evals/human-rubric.md) scores merge quality, theme names and the clarification draft, starting from the Module 4 Reasoning Drift test case. A digest passes when neither deal-breaker (claims match the evidence, doubt shown where it's needed) fails, the three scale questions average 4 or more and no top 3 theme scores below 3. Juno is ready for more PMs when 18 of 20 calibration digests pass and the Reasoning Drift case passes on all 5 runs.
+- **User feedback.** The PM's "Top theme right?" clicks, Skips and Undos are stored per run (04). Every No on "Top theme right?" goes into the next human review sample.
+
+Re-score the 20 calibration digests on every change to the prompt, the model or the stability threshold. The exit criteria in 06 still decide whether v1 goes to more PMs, and the rubric's pass bar is a gate before that.
 
 ## Out of scope
 
